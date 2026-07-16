@@ -8,6 +8,10 @@ app.use(express.json());
 
 connectDB();
 
+app.get("/", (req,res) => {
+    return res.status(200).send("Welcome to My Restful API using Sequelize");
+});
+
 app.listen(PORT, () => {
     console.log(`Server is running on : http://localhost:${PORT}`);
 });
