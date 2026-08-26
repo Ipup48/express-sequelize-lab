@@ -1,9 +1,11 @@
 import express from "express";
 import { Product, connectDB } from "./db.js";
+import cors from "cors";
 
 const app = express();
 const PORT = 5000;
 
+app.use(cors());
 app.use(express.json());
 
 connectDB();
@@ -50,7 +52,7 @@ app.get("/api/products/:id", async (req, res) => {
     }
     const product = await Product.findByPk(id);
     if (!product) {
-        return res.status(404).json({ message: "Product not found"});
+      return res.status(404).json({ message: "Product not found" });
     }
     return res.status(200).json(product);
   } catch (error) {
@@ -59,51 +61,51 @@ app.get("/api/products/:id", async (req, res) => {
 });
 
 //Update product by product ID
-app.put("/api/products/:id", async (req,res)=>{
-    try {
-        const { id } = req.params;
-        if (!id) {
-          return res.status(400).json({ message: "Name and Price are required!!" });
-        }
+app.put("/api/products/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!id) {
+      return res.status(400).json({ message: "Name and Price are required!!" });
+    }
 
-        const { name, price } = req.body;
+    const { name, price } = req.body;
     if (!name && !price) {
       return res
         .status(400)
         .json({ message: "Name and Price are required fields!!" });
     }
     const product = await Product.findByPk(id);
-    if(!product) {
-        return res.status(404).json({ message: "Product not found" });
-    }
-    await product.update({
-         name: name || product.name,
-         price: Number(price) || product.price,
-    });
-    console.log(product);
-   
-    return res.status(200).json(product);   
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ error: error.message });
-    }
-});
-
-//delete product by id
-app.delete("/api/products/:id", async (req,res)=>{
-    const { id } = req.params;
-    if (!id) {
-      return res.status(400).json({ message: "Name and Price are required!!" });
-    }
-    const product = await Product.findByPk(id);
     if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
-    await product.destroy();
-    return res.status(200).json({
-        message: "Product is deleted successfully",
-        deletedProducts: product,
+    await product.update({
+      name: name || product.name,
+      price: Number(price) || product.price,
     });
+    console.log(product);
+
+    return res.status(200).json(product);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+//delete product by id
+app.delete("/api/products/:id", async (req, res) => {
+  const { id } = req.params;
+  if (!id) {
+    return res.status(400).json({ message: "Name and Price are required!!" });
+  }
+  const product = await Product.findByPk(id);
+  if (!product) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+  await product.destroy();
+  return res.status(200).json({
+    message: "Product is deleted successfully",
+    deletedProducts: product,
+  });
 });
 app.listen(PORT, () => {
   console.log(`Server is running on : http://localhost:${PORT}`);
